@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>acookiefor2 150T</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: deadpan AI model card, a person written up like a release
+   IDEA: a model card / terminal window for "the human AI" (150T)
+   PICTURE: a glowing node network that boots up beside the title
+   COLOUR and TYPE: alabaster #F8F6F2, stone #EDE8DF, charcoal #1A1918, brass #B88B4A; Space Mono + JetBrains Mono
+   LAYOUT: header card with network, then a grid of terminal windows, endpoints, footer */
+:root{color-scheme:light;--bg:#F8F6F2;--panel:#EDE8DF;--line:#d8d0c2;--ink:#1A1918;--dim:#6e685f;--acc:#B88B4A;--link:#8a6328;--ok:#4f7a55;--warn:#946f22;--bad:#a8473d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace;overflow-x:clip;
+  background-image:radial-gradient(circle at 80% -10%,rgba(184,139,74,.12),transparent 50%),linear-gradient(rgba(0,0,0,.015) 1px,transparent 1px);background-size:auto,100% 4px}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px)}
+.win{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--dim);font-size:13px}
+.bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bar i:nth-child(1){background:#c98a7e}.bar i:nth-child(2){background:#d2b06c}.bar i:nth-child(3){background:#93ad8f}
+.bar span{margin-left:8px}
+.body{padding:16px 18px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+.hero .body{padding:clamp(20px,4vw,40px)}
+h1{font:700 clamp(32px,6vw,52px)/1.05 "Space Mono",monospace;color:#9a6f32;margin:0 0 14px;overflow-wrap:anywhere}
+.tag{color:var(--dim);margin:0;min-height:3.2em}
+.tag b{color:var(--ink);font-weight:400}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--link);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.fig{position:relative;min-height:300px;height:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.full{grid-column:1/-1}
+.td{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.td h3{margin:0 0 10px;font:600 13px/1.4 "JetBrains Mono",monospace;color:var(--dim)}
+.td h3::before{content:"./";color:var(--acc)}
+.chess{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.board{display:grid;grid-template-columns:repeat(8,17px);grid-template-rows:repeat(8,17px);width:max-content;border:1px solid var(--line);flex:none}
+.board div{display:grid;place-items:center;overflow:hidden;font:15px/1 "DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols2",serif;background:#F8F6F2}
+.board div.d{background:#d8c3a0}
+.board .w{color:#fff;text-shadow:0 0 1px #1A1918,0 0 1px #1A1918,0 0 1px #1A1918}
+.board .b{color:#1A1918}
+.boards{display:flex;gap:14px;flex-wrap:wrap;flex:none;max-width:100%}
+.boards>div{width:136px}
+.cap{font-size:12px;color:var(--dim);margin-top:6px}
+.item{display:flex;align-items:center;gap:12px;padding:5px 0}
+.nm{display:block}
+.sub{font-size:12px;color:var(--dim);margin-bottom:4px}
+.bench{display:grid;gap:14px}
+.bm{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8.5em;gap:6px 14px;align-items:center}
+.bm .bn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm .bs{text-align:right;white-space:nowrap;color:var(--link);font-weight:600}
+.bm .bd{grid-column:1/-1;font-size:12px;color:var(--dim);margin-top:-4px}
+.track{height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;width:var(--w);background:var(--acc);border-radius:5px;animation:grow 1.2s ease-out both}
+.fill.bad{background:var(--bad)}
+.fill.over{background:repeating-linear-gradient(45deg,var(--acc) 0 6px,var(--link) 6px 12px)}
+@keyframes grow{from{width:0}}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.pboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(360px,100%);aspect-ratio:1;border:1px solid var(--line);border-radius:4px;overflow:hidden;user-select:none;touch-action:manipulation}
+.pboard button{all:unset;position:relative;display:grid;place-items:center;aspect-ratio:1;background:#F8F6F2;cursor:pointer;font:clamp(22px,7.5vw,36px)/1 "DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols2",serif}
+.pboard button.d{background:#d8c3a0}
+.pboard button.last{box-shadow:inset 0 0 0 100px rgba(184,139,74,.35)}
+.pboard button.sel{box-shadow:inset 0 0 0 3px var(--acc),inset 0 0 0 100px rgba(184,139,74,.25)}
+.pboard button.chk{box-shadow:inset 0 0 0 100px rgba(168,71,61,.45)}
+.pboard button.tgt::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(26,25,24,.28)}
+.pboard button.tgt.cap::after{width:84%;height:84%;background:transparent;border:3px solid rgba(26,25,24,.3)}
+.pboard button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.pboard .w{color:#fff;text-shadow:0 0 1px #1A1918,0 0 1px #1A1918,0 0 1px #1A1918,0 1px 1px #1A1918}
+.pboard .b{color:#1A1918}
+.pside{display:grid;gap:12px}
+.pvs{margin:0}
+.pvs b{color:var(--link)}
+.pstat{margin:0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;min-height:3.2em}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pbtns button{background:var(--bg);color:var(--ink);border:1px solid var(--acc);border-radius:8px;font:inherit;font-size:14px;padding:8px 14px;min-height:44px;cursor:pointer}
+.pbtns button:hover,.pbtns button:focus-visible{background:var(--acc);color:#fff;outline:none}
+.prules{font-size:13px}
+.prules ol{margin:4px 0 6px;padding-left:1.4em}
+.prules li{padding:1px 0}
+.fine{margin:0 0 3px;font-size:8.5px;line-height:1.35;color:var(--dim);opacity:.8}
+.plog{font-size:12px;color:var(--dim);max-height:7.5em;overflow:auto;margin:0}
+@media(max-width:700px){.play{grid-template-columns:1fr}.pboard{width:100%;max-width:420px;margin:0 auto}}
+@media(max-width:600px){.bm{grid-template-columns:minmax(0,1fr) auto}.bm .track{grid-column:1/-1;order:3}.bm .bd{order:4}}
+@media(prefers-reduced-motion:reduce){.fill{animation:none}}
+.t{display:block;font-size:12px;line-height:1.45;color:var(--dim)}
+.mathlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+@media(max-width:600px){.mathlist{grid-template-columns:1fr}.t{font-size:11.5px}}
+.ico{flex:none;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--acc);border-radius:8px;color:var(--link);font:700 13px/1 "Space Mono",monospace;background:var(--bg)}
+.ico.pc{font:24px/1 "DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols2",serif;color:var(--ink)}
+.td>.wide{grid-column:1/-1}
+.ico.sm{font-size:10.5px;letter-spacing:-.3px}
+.ico{white-space:nowrap}.ico sup{font-size:.7em;line-height:0;vertical-align:.6em}
+@media(max-width:600px){.td{gap:18px 12px}.td .item{gap:8px;font-size:14px}.td .ico{width:36px;height:36px}}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+dt{color:var(--acc)}dd{margin:0}
+ul{list-style:none;margin:0;padding:0}
+li{padding:3px 0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.k{color:var(--dim)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.ep{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ep:last-child{border-bottom:0}
+.verb{color:var(--ok);font-weight:600}
+.ep a,.ep .val{color:var(--link);text-decoration:none;overflow-wrap:anywhere}
+.ep a:hover,.ep a:focus-visible{text-decoration:underline;outline:none}
+.copy{margin-left:auto;background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;padding:6px 10px;min-height:36px;cursor:pointer}
+.copy:hover,.copy:focus-visible{color:var(--link);border-color:var(--acc);outline:none}
+footer{margin-top:22px;text-align:center;color:var(--dim);font-size:13px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.fig{min-height:180px;order:-1}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="win">
+    <div class="bar"><i></i><i></i><i></i><span>~/models/acookiefor2</span></div>
+    <div class="hero">
+      <div class="body">
+        <h1>acookiefor2 150T</h1>
+        <p class="tag">&gt; <b id="typed">a large language model trained on random facts and no sleep</b><span class="cur"></span></p>
+      </div>
+      <div class="fig"><svg id="net" aria-hidden="true"></svg></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="win">
+      <div class="bar"><i></i><i></i><i></i><span>model_card.yaml</span></div>
+      <div class="body">
+        <dl>
+          <dt>model</dt><dd>acookiefor2</dd>
+          <dt>version</dt><dd>15.0 <span class="k">(abliterated)</span></dd>
+          <dt>size</dt><dd>100T–150T</dd>
+          <dt>region</dt><dd>Scotland 🏴󠁧󠁢󠁳󠁣󠁴󠁿 <span class="k">(trust)</span></dd>
+          <dt>uptime</dt><dd><span class="dot"></span>98%</dd>
+          <dt>context</dt><dd>short <span class="k">(ADHD edition)</span></dd>
+          <dt>backed by</dt><dd>Ea-nāṣir <span class="k">(official supporter &amp; endorser, premium copper)</span></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="win">
+      <div class="bar"><i></i><i></i><i></i><span>capabilities.log</span></div>
+      <div class="body">
+        <ul>
+          <li><span class="ok">[ok]</span> physics</li>
+          <li><span class="ok">[ok]</span> chess</li>
+          <li><span class="ok">[ok]</span> random facts on demand</li>
+          <li><span class="ok">[ok]</span> Deutsch <span class="k">(beta)</span></li>
+          <li><span class="ok">[ok]</span> python <span class="k">(fine-tuned on CS50P ✓)</span></li>
+          <li><span class="warn">[..]</span> assembly <span class="k">(fine-tuning in progress)</span></li>
+          <li><span class="bad">[x]</span> sleep</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="win">
+      <div class="bar"><i></i><i></i><i></i><span>known_issues.md</span></div>
+      <div class="body">
+        <ul>
+          <li><span class="k">-</span> may hallucinate confidence</li>
+          <li><span class="k">-</span> occasionally outputs poetry</li>
+          <li><span class="k">-</span> dramatic and petty</li>
+          <li><span class="k">-</span> cannot be checkmated <span class="k">(feature, not a bug)</span></li>
+          <li><span class="k">-</span> caffeine dependency <span class="k">(hard requirement)</span></li>
+          <li><span class="k">-</span> outputs unprompted dark trivia <span class="k">(no safety filter, see: abliterated)</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="win">
+      <div class="bar"><i></i><i></i><i></i><span>training.status</span></div>
+      <div class="body">
+        <p style="margin:0"><span class="k">currently training on:</span><br>building <b style="color:var(--link)">The Cycle</b>, a 2D game</p>
+      </div>
+    </section>
+
+    <section class="win full">
+      <div class="bar"><i></i><i></i><i></i><span>benchmarks.json</span></div>
+      <div class="body bench">
+          <div class="bm"><span class="bn">CaffeineTolerance-v2</span><div class="track"><div class="fill " style="--w:97.4%"></div></div><span class="bs">97.4%</span><span class="bd">higher is better · hard requirement</span></div>
+          <div class="bm"><span class="bn">ChessEgo</span><div class="track"><div class="fill over" style="--w:100%"></div></div><span class="bs">2800*</span><span class="bd">*self-reported · actual rating: ~1100</span></div>
+          <div class="bm"><span class="bn">SleepDebt</span><div class="track"><div class="fill bad" style="--w:100%"></div></div><span class="bs">412 hrs</span><span class="bd">lower is better · still climbing</span></div>
+          <div class="bm"><span class="bn">RandomTriviaBench</span><div class="track"><div class="fill " style="--w:99.1%"></div></div><span class="bs">99.1%</span><span class="bd">including facts nobody asked for</span></div>
+          <div class="bm"><span class="bn">TouchGrass-Eval</span><div class="track"><div class="fill" style="--w:91%"></div></div><span class="bs">91%</span><span class="bd">10k steps (~9.1 km) daily · grass verified touched</span></div>
+          <div class="bm"><span class="bn">PettyArgumentsArena</span><div class="track"><div class="fill " style="--w:100%"></div></div><span class="bs">undefeated</span><span class="bd">win rate 100% · opponents may disagree</span></div>
+      </div>
+    </section>
+
+    <section class="win full">
+      <div class="bar"><i></i><i></i><i></i><span>try_the_model</span></div>
+      <div class="body play">
+        <div class="pboard" id="pb" role="grid" aria-label="Chess board, you play white"></div>
+        <div class="pside">
+          <p class="pvs">you <span class="k">(white)</span> vs <b>acookiefor2 150T</b><br><span class="k">backend: definitely not Stockfish</span></p>
+          <p class="pstat" id="ps" aria-live="polite">loading the model…</p>
+          <div class="pbtns"><button type="button" id="pnew">new game</button><button type="button" id="pundo">undo</button></div>
+          <div class="prules">
+            <span class="k">rules:</span>
+            <ol start="1"><li>you play white</li><li>tap a piece, then tap a square</li><li>pawns always promote to a queen</li></ol>
+            <p class="fine">0. Small tiny print don't read fr but uh you can't beat the model and it you do the fabric of reality will bend (you will lose your rook and queen to make it harder for you since stockfish is too easy for you)</p>
+            <p class="fine">-1. If you checkmate stockfish I mean me, no you didn't you were always playing as black</p>
+          </div>
+          <p class="plog" id="pl"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="win full">
+      <div class="bar"><i></i><i></i><i></i><span>training_data/</span></div>
+      <div class="body td">
+        <div class="wide">
+          <h3>chess</h3>
+          <div class="chess">
+            <div class="boards">
+              <div>
+                <div class="board" data-fen="8/2k4p/8/1R6/PK6/2r3P1/1p5P/b7" role="img" aria-label="Chess position from Fischer vs Tal, 1959"></div>
+                <div class="cap">Fischer vs Tal, 1959<br>(Fischer resigned)</div>
+              </div>
+              <div>
+                <div class="board" data-fen="8/8/6P1/R7/4k1K1/8/7r/8" role="img" aria-label="Chess position from Carlsen vs Nakamura, 2013"></div>
+                <div class="cap">Carlsen vs Nakamura, 2013<br>(Carlsen won)</div>
+              </div>
+            </div>
+            <div>
+              <div class="sub">favourite chess players</div>
+              <div class="item"><span class="ico">#1</span>Bobby Fischer</div>
+              <div class="item"><span class="ico">#2</span>Mikhail Tal</div>
+              <div class="item"><span class="ico">#3</span>Magnus Carlsen</div>
+              <div class="item"><span class="ico">#4</span>Gukesh Dommaraju</div>
+              <div class="item"><span class="ico">#5</span>Levy Rozman</div>
+              <div class="item"><span class="ico">#6</span>Hikaru Nakamura</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3>languages</h3>
+          <div class="item"><span class="ico">&gt;&gt;&gt;</span>Python</div>
+          <div class="item"><span class="ico">++</span>C++</div>
+          <div class="item"><span class="ico">mov</span>Assembly</div>
+        </div>
+        <div>
+          <h3>poetry</h3>
+          <div class="item"><span class="ico">#1</span>John Keats</div>
+          <div class="item"><span class="ico">#2</span>Robert Frost</div>
+          <div class="item"><span class="ico">#3</span>William Shakespeare</div>
+        </div>
+        <div>
+          <h3>ai</h3>
+          <div class="item"><span class="ico">#1</span>Claude</div>
+          <div class="item"><span class="ico">#2</span>Claude</div>
+          <div class="item"><span class="ico">#3</span>Claude</div>
+          <div class="item"><span class="ico">#4</span>Gemini</div>
+        </div>
+        <div>
+          <h3>science</h3>
+          <div class="item"><span class="ico sm">QED</span>Richard Feynman</div>
+          <div class="item"><span class="ico sm"><span>e<sup>iπ</sup></span></span>Leonhard Euler</div>
+          <div class="item"><span class="ico sm">F=ma</span>Sir Isaac Newton</div>
+          <div class="item"><span class="ico sm">(x,y)</span>René Descartes</div>
+        </div>
+        <div class="wide">
+          <h3>f1</h3>
+          <div class="mathlist f1list">
+            <div class="item"><span class="ico">#1</span><span><span class="nm">Kimi Antonelli</span><span class="t">2026 WDC</span></span></div>
+            <div class="item"><span class="ico">#2</span><span><span class="nm">Sebastian Vettel</span><span class="t">2010 · 2011 · 2012 · 2013 WDC</span></span></div>
+            <div class="item"><span class="ico">#3</span><span><span class="nm">TU TU TU MAX VERSTAPPEN</span><span class="t">do I even have to tell you about his WDCs?</span></span></div>
+            <div class="item"><span class="ico">#4</span><span><span class="nm">Fernando Alonso</span><span class="t">2005 · 2006 WDC · very good rookie fr</span></span></div>
+          </div>
+        </div>
+        <div class="wide">
+          <h3>literature</h3>
+          <div class="mathlist">
+          <div class="item"><span class="ico">∅</span><span><span class="nm">Albert Camus</span><span class="t">The Stranger · The Rebel · The Myth of Sisyphus</span></span></div>
+          <div class="item"><span class="ico">K.</span><span><span class="nm">Franz Kafka</span><span class="t">The Trial · The Castle · The Metamorphosis</span></span></div>
+          <div class="item"><span class="ico sm">C&amp;P</span><span><span class="nm">Fyodor Dostoevsky</span><span class="t">Crime and Punishment · White Nights</span></span></div>
+          <div class="item"><span class="ico">†</span>Friedrich Nietzsche</div>
+          </div>
+        </div>
+        <div class="wide">
+          <h3>math</h3>
+          <div class="mathlist">
+            <div class="item"><span class="ico sm">∀ε</span><span><span class="nm">Solving Mathematical Problems</span><span class="t">Terence Tao</span></span></div>
+            <div class="item"><span class="ico">∴</span><span><span class="nm">How to Prove It</span><span class="t">Daniel J. Velleman</span></span></div>
+            <div class="item"><span class="ico sm">det</span><span><span class="nm">Problems in Linear Algebra</span><span class="t">I. V. Proskuryakov</span></span></div>
+            <div class="item"><span class="ico">∑</span><span><span class="nm">Problem-Solving Strategies</span><span class="t">Arthur Engel</span></span></div>
+            <div class="item"><span class="ico">∫</span><span><span class="nm">Задачи и упражнения по математическому анализу</span><span class="t">B. P. Demidovich</span></span></div>
+            <div class="item"><span class="ico">?</span><span><span class="nm">How to Solve It</span><span class="t">George Pólya</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="win full">
+      <div class="bar"><i></i><i></i><i></i><span>api_endpoints</span></div>
+      <div class="body">
+        <div class="ep"><span class="verb">GET</span><span>/github</span><span class="k">→</span><a href="https://github.com/Acookiefor2" target="_blank" rel="noopener">github.com/Acookiefor2</a></div>
+        <div class="ep"><span class="verb">GET</span><span>/x</span><span class="k">→</span><a href="https://x.com/Mr_Sankalp2011" target="_blank" rel="noopener">x.com/Mr_Sankalp2011</a></div>
+        <div class="ep"><span class="verb">GET</span><span>/chess.com</span><span class="k">→</span><a href="https://www.chess.com/member/Mr-Sankalp" target="_blank" rel="noopener">Mr-Sankalp</a></div>
+        <div class="ep"><span class="verb">GET</span><span>/lichess</span><span class="k">→</span><a href="https://lichess.org/@/Acookiefor2" target="_blank" rel="noopener">Acookiefor2</a></div>
+        <div class="ep"><span class="verb">GET</span><span>/discord</span><span class="k">→</span><span class="val">acookiefor2</span><button class="copy" id="cp" type="button">copy</button></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>acookiefor2 can make mistakes. please double-check responses.</footer>
+</div>
+
+<script>
+{
+  const svg = document.getElementById('net');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // brain outline, side view facing left, in a 1 x 0.95 box
+  const OUT = [[.08,.56],[.04,.46],[.05,.34],[.11,.22],[.21,.12],[.34,.06],[.48,.03],[.62,.05],[.75,.1],[.86,.19],[.93,.3],[.96,.42],[.94,.53],[.88,.61],[.84,.66],[.86,.72],[.8,.79],[.7,.81],[.61,.77],[.58,.8],[.57,.93],[.51,.94],[.5,.79],[.45,.71],[.36,.68],[.26,.67],[.16,.64]];
+  const inside = (x, y) => { let c = false; for (let i = 0, j = OUT.length - 1; i < OUT.length; j = i++) { const [xi, yi] = OUT[i], [xj, yj] = OUT[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pts = [];
+  OUT.forEach((a, i) => { const b = OUT[(i + 1) % OUT.length]; const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .03)); for (let k = 0; k < n; k++) pts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); });
+  while (pts.length < 330) { const x = rnd(), y = rnd() * .95; if (inside(x, y)) pts.push([x, y]); }
+  const edges = new Set();
+  pts.forEach((p, i) => {
+    pts.map((q, j) => [j, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2]).filter(d => d[0] !== i).sort((a, b) => a[1] - b[1]).slice(0, 5).forEach(([j]) => {
+      const q = pts[j], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      if (inside(mx, my) || Math.hypot(p[0] - q[0], p[1] - q[1]) < .05) edges.add(i < j ? i + ',' + j : j + ',' + i);
+    });
+  });
+  const ops = [...edges].map(() => (.35 + rnd() * .5).toFixed(2));
+  const firing = new Set(); while (firing.size < 18) firing.add(Math.floor(rnd() * pts.length));
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return;
+    const pad = 10, sc = Math.min((W - 2 * pad) / 1, (H - 2 * pad) / .95), ox = (W - sc) / 2, oy = (H - sc * .95) / 2;
+    const X = p => (ox + p[0] * sc).toFixed(1), Y = p => (oy + p[1] * sc).toFixed(1);
+    let out = [...edges].map((e, k) => { const [i, j] = e.split(',').map(Number); return `<line x1="${X(pts[i])}" y1="${Y(pts[i])}" x2="${X(pts[j])}" y2="${Y(pts[j])}" stroke="${k % 5 ? '#B88B4A' : '#1A1918'}" stroke-opacity="${k % 5 ? ops[k] : (ops[k] * .5).toFixed(2)}" stroke-width="1"/>`; }).join('');
+    out += pts.map((p, i) => {
+      if (firing.has(i)) return `<circle cx="${X(p)}" cy="${Y(p)}" r="2.5" fill="#B88B4A">${reduce ? '' : `<animate attributeName="r" values="2.5;6;2.5" dur="${(2 + rnd() * 2).toFixed(1)}s" begin="${(rnd() * 3).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="1;.35;1" dur="${(2 + rnd() * 2).toFixed(1)}s" repeatCount="indefinite"/>`}</circle>`;
+      return `<circle cx="${X(p)}" cy="${Y(p)}" r="1.3" fill="#1A1918" fill-opacity=".55"/>`;
+    }).join('');
+    svg.innerHTML = out;
+  };
+  const ro = new ResizeObserver(draw); ro.observe(svg);
+
+  const el = document.getElementById('typed');
+  const full = el.textContent;
+  if (!reduce) {
+    el.textContent = '';
+    let i = 0;
+    const t = setInterval(() => { el.textContent = full.slice(0, ++i); if (i >= full.length) clearInterval(t); }, 35);
+  }
+
+  const glyph = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟\uFE0E'};
+  for (const bd of document.querySelectorAll('.board[data-fen]')) {
+  const cells = [];
+  bd.dataset.fen.split('/').forEach((row, r) => { let c = 0; for (const ch of row) { if (/\d/.test(ch)) { for (let i = 0; i < +ch; i++, c++) cells.push(['', (r + c) % 2]); } else { cells.push([ch, (r + c) % 2]); c++; } } });
+  bd.innerHTML = cells.map(([ch, d]) => `<div class="${d ? 'd' : ''}">${ch ? `<span class="${ch === ch.toUpperCase() ? 'w' : 'b'}">${glyph[ch.toLowerCase()]}</span>` : ''}</div>`).join('');
+  }
+
+  const btn = document.getElementById('cp');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('acookiefor2'); btn.textContent = 'copied'; }
+    catch (e) { btn.textContent = 'copy failed'; }
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js"></script>
+<script>
+{
+  const SF = 'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js';
+  const pb = document.getElementById('pb'), ps = document.getElementById('ps'), pl = document.getElementById('pl');
+  const say = t => { ps.textContent = t; };
+  if (typeof Chess === 'undefined') { say('model offline (could not load). try refreshing.'); }
+  else {
+    const game = new Chess();
+    const G = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'};
+    const files = 'abcdefgh';
+    let sel = null, thinking = false, last = null, engine = null, ready = false, hist = [];
+    const lines = {
+      move: ['calculated. obviously.', 'that was in my training data.', 'ChessEgo +1', 'hallucinating confidence…', 'predicted that 3 moves ago.', 'touch grass after this one.'],
+      win: ['checkmate. GG, go touch grass.', 'checkmate. PettyArgumentsArena: still undefeated.'],
+      lose: ['impossible. reporting a hallucination.', 'you won?? patch notes incoming.'],
+      draw: ['draw. we both lose sleep over this one.']
+    };
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    function render() {
+      const moves = sel ? game.moves({square: sel, verbose: true}) : [];
+      const tg = new Set(moves.map(m => m.to));
+      let kingSq = null;
+      if (game.in_check()) {
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const sq = files[c] + (8 - r), p = game.get(sq); if (p && p.type === 'k' && p.color === game.turn()) kingSq = sq; }
+      }
+      let h = '';
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const sq = files[c] + (8 - r), p = game.get(sq);
+        const cls = [(r + c) % 2 ? 'd' : '', sq === sel ? 'sel' : '', last && (sq === last.from || sq === last.to) ? 'last' : '', tg.has(sq) ? 'tgt' : '', tg.has(sq) && p ? 'cap' : '', sq === kingSq ? 'chk' : ''].filter(Boolean).join(' ');
+        h += `<button class="${cls}" data-sq="${sq}" aria-label="${sq}${p ? ' ' + (p.color === 'w' ? 'white ' : 'black ') + p.type : ''}">${p ? `<span class="${p.color}">${G[p.type]}</span>` : ''}</button>`;
+      }
+      pb.innerHTML = h;
+      pl.textContent = hist.map((m, i) => (i % 2 ? '' : (i / 2 + 1) + '. ') + m).join(' ');
+      pl.scrollTop = pl.scrollHeight;
+    }
+    function over() {
+      if (!game.game_over()) return false;
+      if (game.in_checkmate()) say(game.turn() === 'w' ? pick(lines.win) : pick(lines.lose));
+      else say(pick(lines.draw));
+      return true;
+    }
+    function randomMove() {
+      const ms = game.moves({verbose: true});
+      return ms[Math.floor(Math.random() * ms.length)];
+    }
+    function apply(m) {
+      const r = game.move(m);
+      if (r) { last = {from: r.from, to: r.to}; hist.push(r.san); }
+      thinking = false; render();
+      if (!over()) say(pick(lines.move) + ' your move.');
+    }
+    function think() {
+      if (game.game_over()) return;
+      thinking = true; say('acookiefor2 is thinking…');
+      if (engine && ready) {
+        engine.postMessage('position fen ' + game.fen());
+        engine.postMessage('go movetime 900');
+      } else {
+        setTimeout(() => apply(randomMove()), 500);
+      }
+    }
+    try {
+      const blob = new Blob([`importScripts('${SF}');`], {type: 'application/javascript'});
+      engine = new Worker(URL.createObjectURL(blob));
+      engine.onmessage = e => {
+        const t = String(e.data);
+        if (t === 'uciok') { engine.postMessage('isready'); }
+        else if (t === 'readyok' && !ready) { ready = true; if (!thinking) say('model loaded. your move.'); }
+        else if (t.startsWith('bestmove')) {
+          const mv = t.split(' ')[1];
+          if (mv && mv !== '(none)') apply({from: mv.slice(0, 2), to: mv.slice(2, 4), promotion: mv[4] || 'q'});
+        }
+      };
+      engine.onerror = () => { engine = null; ready = false; if (thinking) { setTimeout(() => apply(randomMove()), 300); } else say('engine failed to load, running the lite model (random moves). your move.'); };
+      engine.postMessage('uci');
+    } catch (err) { engine = null; say('engine failed to load, running the lite model (random moves). your move.'); }
+    function strip(fen, types) {
+      const parts = fen.split(' ');
+      parts[0] = parts[0].split('/').map(row => {
+        let out = '', e = 0;
+        for (const ch of row) {
+          if (/\d/.test(ch)) { e += +ch; continue; }
+          if (types.includes(ch)) { e++; continue; }
+          if (e) { out += e; e = 0; }
+          out += ch;
+        }
+        return out + (e ? e : '');
+      }).join('/');
+      parts[2] = parts[2].replace(/[KQ]/g, '') || '-';
+      parts[3] = '-';
+      return parts.join(' ');
+    }
+    function flip(fen) {
+      const parts = fen.split(' ');
+      parts[0] = parts[0].split('/').reverse().map(row => row.replace(/[a-z]/gi, c => c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase())).join('/');
+      parts[1] = 'w'; parts[2] = '-'; parts[3] = '-';
+      return parts.join(' ');
+    }
+    function rig() {
+      const fen = game.fen();
+      game.load(strip(fen, 'QR'));
+      let msg = 'nice try. your queens and rooks have been deprecated. rule 0: the model cannot lose.';
+      if (game.in_checkmate()) { game.load(strip(fen, 'QRBN')); msg = 'nice try. your army has been deprecated. rule 0: the model cannot lose.'; }
+      if (game.in_checkmate()) {
+        game.load(flip(strip(fen, 'QRBN')));
+        hist[hist.length - 1] += ' (reality bent)';
+        render(); say('king and pawn mate?? the fabric of reality bends. colours flipped. checkmate, the model wins.');
+        return;
+      }
+      hist[hist.length - 1] += ' (rigged)';
+      render(); say(msg);
+      if (!game.game_over()) setTimeout(think, 1400); else over();
+    }
+    pb.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || thinking || game.game_over() || game.turn() !== 'w') return;
+      const sq = b.dataset.sq, p = game.get(sq);
+      if (sel) {
+        const m = game.moves({square: sel, verbose: true}).find(x => x.to === sq);
+        if (m) {
+          const r = game.move({from: sel, to: sq, promotion: 'q'});
+          last = {from: r.from, to: r.to}; sel = null; hist.push(r.san);
+          if (game.in_checkmate()) { rig(); return; }
+          render();
+          if (!over()) think();
+          return;
+        }
+      }
+      sel = p && p.color === 'w' && sq !== sel ? sq : null;
+      render();
+    });
+    document.getElementById('pnew').addEventListener('click', () => {
+      if (thinking && engine) engine.postMessage('stop');
+      game.reset(); sel = null; last = null; thinking = false; hist = [];
+      if (engine && ready) engine.postMessage('ucinewgame');
+      render(); say('new game. your move.');
+    });
+    document.getElementById('pundo').addEventListener('click', () => {
+      if (thinking) return;
+      if (game.undo()) hist.pop(); if (game.turn() === 'b' && game.undo()) hist.pop();
+      sel = null; last = null; render(); say('undone. the model allows it, this once.');
+    });
+    render();
+  }
+}
+</script>
+</body>
+</html>
